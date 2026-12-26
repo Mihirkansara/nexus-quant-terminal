@@ -96,6 +96,8 @@
 
 /* Desk sheet: an uncut sheet of notes with a paper proof under the loupe */
 .ds { --loupe: 150px; position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--foil) 34%, var(--border)); background: var(--panel) var(--wave); }
+.ds-hint { display: none; margin-bottom: 14px; font-size: 13px; color: var(--foil); }
+@media (hover: none) { .ds-hint { display: block; } }
 .ds-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); list-style: none; margin: 0 -1px -1px 0; }
 .ds-grid > * { display: flex; border-right: 1px dashed var(--border-md); border-bottom: 1px dashed var(--border-md); }
 .ds-note { display: flex; flex-direction: column; width: 100%; padding: 14px 14px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

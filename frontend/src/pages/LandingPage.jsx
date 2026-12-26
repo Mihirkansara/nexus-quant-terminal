@@ -100,6 +100,7 @@ export default function LandingPage({ onEnter }) {
           <h2 id="desks-h" className="lp-h2">One book, {DESKS.length} lenses.</h2>
           <p>Every desk reads the same portfolio, so one changed strike reaches pricing, vol, risk and margin at once. Each note is engraved from its own maths, and the loupe shows the formula in it. Pick a note to open that desk.</p>
         </div>
+        <p className="ds-hint">Drag the loupe to read each formula. Tap a note to open its desk.</p>
         <DeskSheet onOpen={onEnter} />
       </section>
 
