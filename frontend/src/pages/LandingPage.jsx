@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
-import { EngravedSeal, NexusMark } from '../components/BookSeal'
+import { EngravedSeal } from '../components/BookSeal'
+import NexusMark from '../components/NexusMark'
+import NexusWordmark from '../components/NexusWordmark'
+import FooterScene from '../components/FooterScene'
 import DeskSheet from '../components/DeskSheet'
 import ContactNote from '../components/ContactNote'
 import MethodSeal from '../components/MethodSeal'
@@ -43,7 +46,7 @@ export default function LandingPage({ onEnter }) {
   return (
     <div className="lp">
       <nav className="lp-nav" aria-label="Site">
-        <a className="lp-brand" href="#top" aria-label="Nexus Terminal home"><NexusMark size={26} /><span>NEXUS</span></a>
+        <a className="lp-brand" href="#top" aria-label="Nexus Terminal home"><NexusMark size={38} /><NexusWordmark className="lp-brand-word" /></a>
         <div className="lp-nav-links">
           <a href="#desks">Desks</a>
           <a href="#proof">In the terminal</a>
@@ -137,22 +140,18 @@ export default function LandingPage({ onEnter }) {
         <ContactNote />
       </section>
 
-      <section className="lp-close" aria-labelledby="close-h">
-        <div className="lp-note-micro" aria-hidden="true">{MICRO.repeat(10)}</div>
-        <div className="lp-close-inner">
-          <EngravedSeal greeks={{ delta: 0.25, gamma: 0.02, vega: 0.3 }} size={132} />
-          <div>
-            <h2 id="close-h" className="lp-h2">Your book, engraved.</h2>
-            <p>Load a structure, set the market, and read it through every desk.</p>
-          </div>
-          <button className="btn-primary lp-cta" onClick={() => onEnter()}>Explore terminal<ArrowRight size={16} aria-hidden="true" /></button>
+      <footer className="lp-finale">
+        <h2 className="lp-finale-h">Your book, engraved.</h2>
+        <p>Load a structure, set the market, and read it through every desk.</p>
+        <button className="btn-primary lp-cta lp-finale-cta" onClick={() => onEnter()}>Explore terminal<ArrowRight size={16} aria-hidden="true" /></button>
+        <FooterScene />
+        <div className="lp-finale-row">
+          <span>© 2026 Mihir Kansara</span>
+          <a href="#desks">Desks</a>
+          <a href="#methods">Methods</a>
+          <a href="#contact">Contact</a>
+          <a href="#top">Back to top</a>
         </div>
-      </section>
-
-      <footer className="lp-footer">
-        <span>NEXUS Terminal</span>
-        <span>© 2026 Mihir Kansara</span>
-        <a href="#contact">Contact</a>
       </footer>
     </div>
   )

@@ -19,18 +19,6 @@ export default function BookSeal({ greeks, S, T, size = 84, label = 'Book seal' 
   )
 }
 
-// Static seal used as the NEXUS mark and favicon source.
-export function NexusMark({ size = 28 }) {
-  const g = useMemo(() => sealGeometry({ delta: 0.25, gamma: 0.02, vega: 0.3, units: 1 }, 1, 0.25), [])
-  return (
-    <svg width={size} height={size} viewBox="-48 -48 96 96" aria-hidden="true" fill="none" style={{ flexShrink: 0 }}>
-      <circle r="46" stroke="var(--foil)" strokeWidth="2.2" />
-      {g.strands.slice(0, 2).map((d, i) => <path key={i} d={d} stroke="var(--foil)" strokeWidth={i ? 1.4 : 2} opacity={i ? 0.7 : 1} />)}
-      <circle r="6" fill="var(--foil)" />
-    </svg>
-  )
-}
-
 // Large animated seal for the entry surfaces: engraves in on mount, morphs when Greeks change.
 export function EngravedSeal({ greeks, size }) {
   const g = useMemo(() => sealGeometry({ ...greeks, units: 1 }, 1, 0.25), [greeks])

@@ -1,15 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, TriangleAlert } from 'lucide-react'
-import { EngravedSeal } from '../components/BookSeal'
+import NexusMark from '../components/NexusMark'
 import { DESKS } from '../desks'
 import { requestCode, verifyCode, saveSession } from '../lib/auth'
-
-const BOOKS = [
-  { delta: -0.12, gamma: 0.018, vega: 0.32 },
-  { delta: 0.48, gamma: 0.004, vega: 0.7 },
-  { delta: -0.36, gamma: -0.028, vega: -0.55 },
-  { delta: 0.05, gamma: 0.032, vega: 0.12 },
-]
 
 export default function LoginPage({ onLogin, onBack, ended }) {
   const [step, setStep] = useState('email')
@@ -20,7 +13,6 @@ export default function LoginPage({ onLogin, onBack, ended }) {
   const [busy, setBusy] = useState(false)
   const [slow, setSlow] = useState(false)
   const [wait, setWait] = useState(0)
-  const [book, setBook] = useState(0)
   const codeRef = useRef(null)
 
   useEffect(() => {
@@ -28,12 +20,6 @@ export default function LoginPage({ onLogin, onBack, ended }) {
     const id = setTimeout(() => setWait(w => w - 1), 1000)
     return () => clearTimeout(id)
   }, [wait])
-
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const id = setInterval(() => setBook(b => (b + 1) % BOOKS.length), 3800)
-    return () => clearInterval(id)
-  }, [])
 
   // Runs one request at a time and explains a long wait instead of looking stuck.
   async function run(job) {
@@ -74,7 +60,7 @@ export default function LoginPage({ onLogin, onBack, ended }) {
         <section className="lg-face" aria-hidden="true">
           <div className="lp-note-micro lp-note-micro-top">{'NEXUS · DELTA · GAMMA · VEGA · THETA · RHO · VANNA · VOLGA · '.repeat(8)}</div>
           <div className="lg-face-body">
-            <EngravedSeal greeks={BOOKS[book]} size={250} />
+            <NexusMark size={210} className="lg-mark" />
             <div className="lg-face-title">
               <b>NEXUS</b>
               <span>Options terminal · FX, crypto, metals</span>

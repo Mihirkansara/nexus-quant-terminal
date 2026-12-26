@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { Search, RefreshCw, LogOut, PanelLeft } from 'lucide-react'
 import { usePortfolioStore, PAIR_META } from '../store/portfolio'
 import { fetchForexRates } from '../api/client'
-import { NexusMark } from './BookSeal'
+import NexusMark from './NexusMark'
+import NexusWordmark from './NexusWordmark'
 import MarketTape from './MarketTape'
 import LayoutMenu from './LayoutMenu'
 
@@ -46,8 +47,8 @@ export default function TopBar({ onLogout, onOpenIndex, onToggleBook, bookShown,
       <div className="nx-top">
         <button className="nx-icon-btn nx-only-narrow" onClick={onToggleBook} aria-label="Toggle book panel"><PanelLeft size={17} /></button>
         <div className="nx-brand">
-          <NexusMark size={28} />
-          <div className="nx-wordmark">NEXUS<small>Options terminal</small></div>
+          <NexusMark size={32} />
+          <NexusWordmark className="nx-brand-word" />
         </div>
 
         <select className="input-field nx-pair" aria-label="Instrument" value={pair}
