@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import { usePortfolioStore } from './store/portfolio'
 import { deskById } from './desks'
 import { useWorkspace } from './lib/workspace'
+import { session, clearSession, SIGNED_OUT } from './lib/auth'
 
 const NARROW = '(max-width: 820px)'
 const CRAMPED = '(max-width: 1500px)'
@@ -72,18 +73,24 @@ function Terminal({ onLogout }) {
 
 export default function App() {
   const { fromURL } = usePortfolioStore()
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem('qfx-auth') === '1')
+  const [authed, setAuthed] = useState(() => !!session())
+  const [ended, setEnded] = useState(false)
   const [inApp, setInApp] = useState(() => sessionStorage.getItem('qfx-v') === '1')
 
   useEffect(() => { fromURL() }, [fromURL])
+  useEffect(() => {
+    const on = () => { setEnded(true); setAuthed(false) }
+    window.addEventListener(SIGNED_OUT, on)
+    return () => window.removeEventListener(SIGNED_OUT, on)
+  }, [])
 
   function handleLogin() {
-    sessionStorage.setItem('qfx-auth', '1')
+    setEnded(false)
     setAuthed(true)
   }
 
   function handleLogout() {
-    sessionStorage.removeItem('qfx-auth')
+    clearSession()
     sessionStorage.removeItem('qfx-v')
     setAuthed(false)
     setInApp(false)
@@ -94,7 +101,7 @@ export default function App() {
     setInApp(true)
   }
 
-  if (!authed) return <LoginPage onLogin={handleLogin} />
+  if (!authed) return <LoginPage onLogin={handleLogin} ended={ended} />
   if (!inApp) return <LandingPage onEnter={enterApp} />
   return <Terminal onLogout={handleLogout} />
 }

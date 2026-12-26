@@ -190,3 +190,12 @@
   .lp-plate { overflow: hidden; }
   .lp-plate img { width: 260%; max-width: none; height: 300px; margin-left: -96%; object-fit: cover; object-position: left top; }
 }
+
+/* Email code step */
+.lg-form > p b { color: var(--ink); font-weight: 550; overflow-wrap: anywhere; }
+.lg-field .lg-code { font: 500 26px/1.2 var(--font-mono); letter-spacing: 0.42em; padding: 12px 0 12px 0.42em; text-align: center; }
+.lg-form > .lg-slow { font-size: 12.5px; margin-top: 10px; }
+.lg-form > .lg-slow:empty { display: none; }
+.lg-resend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 24px; }
+.lg-resend button { padding: 6px 0; border: 0; background: none; color: var(--text-secondary); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lg-resend button:disabled { color: var(--text-muted); text-decoration: none; cursor: default; }
