@@ -73,8 +73,8 @@ def _signs(is_call, convention):
     return np.where(is_call, 1.0, -1.0)
 
 
-def positioning_report(summaries, now_ms, spot, convention="classic", max_days=120, grid_pct=25):
-    rows = parse_book(summaries, now_ms, max_days)
+def positioning_report(summaries, now_ms, spot, convention="classic", max_days=120, grid_pct=25, rows=None):
+    rows = parse_book(summaries, now_ms, max_days) if rows is None else rows
     if not rows:
         raise ValueError("no options with open interest in the horizon")
     exp, T, K, call, iv, oi, F = map(np.array, zip(*rows))
