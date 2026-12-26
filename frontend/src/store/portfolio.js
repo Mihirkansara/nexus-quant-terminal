@@ -49,12 +49,14 @@ export const usePortfolioStore = create((set, get) => ({
   hedgeJump: null,
   setHedgeJump: (hedgeJump) => set({ hedgeJump }),
 
-  setPair: (pair) => {
+  // Pass the live spot when it is known: strikes are rescaled to it, not to the stored default.
+  setPair: (pair, spot) => {
     const m = PAIR_META[pair] || meta
+    const S = spot > 0 ? spot : m.defaultS
     // Keep each leg's moneyness (K/S) so strikes stay meaningful across very different price levels.
     set(s => ({
-      pair, S: m.defaultS, r_d: m.r_d, r_f: m.r_f, sigma: m.sigma ?? s.sigma, smileQuotes: null, hedgeJump: null,
-      legs: s.legs.map(l => ({ ...l, K: +(l.K / s.S * m.defaultS).toPrecision(6) })),
+      pair, S, r_d: m.r_d, r_f: m.r_f, sigma: m.sigma ?? s.sigma, smileQuotes: null, hedgeJump: null,
+      legs: s.legs.map(l => ({ ...l, K: +(l.K / s.S * S).toPrecision(6) })),
     }))
   },
   setS:     (S)     => set({ S: parseFloat(S) }),

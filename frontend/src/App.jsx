@@ -7,49 +7,65 @@ import Dashboard from './pages/Dashboard'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import { usePortfolioStore } from './store/portfolio'
-import { deskById, DEFAULT_DESK } from './desks'
+import { deskById } from './desks'
+import { useWorkspace } from './lib/workspace'
 
-// Desk routing lives in the hash (#/risk) so a desk is linkable and survives reloads,
-// while the query string keeps carrying the shared book (?pair=…&legs=…).
-const deskFromHash = () => {
-  const id = window.location.hash.replace(/^#\/?/, '')
-  return deskById(id) ? id : DEFAULT_DESK
-}
+const NARROW = '(max-width: 820px)'
+const CRAMPED = '(max-width: 1500px)'
 
 function Terminal({ onLogout }) {
-  const [desk, setDesk] = useState(deskFromHash)
-  const [indexOpen, setIndexOpen] = useState(false)
-  const [bookOpen, setBookOpen] = useState(false)
+  const ws = useWorkspace()
+  const [picker, setPicker] = useState(null) // null | { title?, choose }
+  const [drawer, setDrawer] = useState(false) // phones: the book slides over the desk
+  // Wider screens: null follows the layout (hidden when a split would be cramped) until the user decides.
+  const [bookPref, setBookPref] = useState(null)
+  const [cramped, setCramped] = useState(() => window.matchMedia(CRAMPED).matches)
+  const bookShown = bookPref ?? !(ws.split && cramped)
 
   useEffect(() => {
-    const onHash = () => setDesk(deskFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const mq = window.matchMedia(CRAMPED)
+    const on = () => setCramped(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
   }, [])
+
+  const { split, focused, desks, openBeside, close, replace } = ws
+  const pickBeside = useCallback(() => setPicker({ title: `Open beside ${deskById(focused).label}`, choose: openBeside }), [focused, openBeside])
+  const pickFor = useCallback((id) => setPicker({ title: `Replace ${deskById(id).label} with`, choose: (next) => replace(id, next) }), [replace])
 
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setIndexOpen(o => !o) }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      if (e.key.toLowerCase() === 'k') { e.preventDefault(); setPicker(p => (p ? null : {})) }
+      else if (e.key === '\\') {
+        e.preventDefault()
+        if (split) close(desks.find(d => d !== focused))
+        else pickBeside()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [split, desks, focused, close, pickBeside])
 
-  const select = useCallback((id) => {
-    if (window.location.hash !== '#/' + id) window.location.hash = '/' + id
-    setDesk(id)
-    setBookOpen(false)
-  }, [])
+  const select = (id, beside) => {
+    if (beside) openBeside(id)
+    else ws.open(id)
+    setDrawer(false)
+  }
+  const toggleBook = () => {
+    if (window.matchMedia(NARROW).matches) setDrawer(o => !o)
+    else setBookPref(!bookShown)
+  }
 
   return (
-    <div className="nx-app">
-      <TopBar onLogout={onLogout} onOpenIndex={() => setIndexOpen(true)} onToggleBook={() => setBookOpen(o => !o)} />
+    <div className="nx-app" data-split={split} data-book={bookShown ? 'shown' : 'hidden'}>
+      <TopBar onLogout={onLogout} onOpenIndex={() => setPicker({})} onToggleBook={toggleBook} bookShown={bookShown} ws={ws} onSplit={pickBeside} />
       <div className="nx-body">
-        <DeskRail active={desk} onSelect={select} />
-        <BookPanel open={bookOpen} />
-        <Dashboard active={desk} />
+        <DeskRail active={focused} desks={desks} onSelect={select} />
+        <BookPanel open={drawer} />
+        <Dashboard ws={ws} onSplit={pickBeside} onPick={pickFor} />
       </div>
-      {indexOpen && <DeskIndex onClose={() => setIndexOpen(false)} onSelect={select} active={desk} />}
+      {picker && <DeskIndex title={picker.title} openDesks={desks} onClose={() => setPicker(null)} onSelect={picker.choose ?? select} />}
     </div>
   )
 }

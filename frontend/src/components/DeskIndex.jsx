@@ -5,7 +5,7 @@ import { PAIR_META, usePortfolioStore } from '../store/portfolio'
 
 // Whole-cell index of every desk (and instrument), opened with Ctrl K.
 // Mounted only while open, so its search state starts fresh each time.
-export default function DeskIndex({ onClose, onSelect, active }) {
+export default function DeskIndex({ onClose, onSelect, openDesks, title }) {
   const [q, setQ] = useState('')
   const [cursor, setCursor] = useState(0)
   const setPair = usePortfolioStore(s => s.setPair)
@@ -16,10 +16,10 @@ export default function DeskIndex({ onClose, onSelect, active }) {
     const hit = (s) => !t || s.toLowerCase().includes(t)
     const desks = DESKS.filter(d => hit(d.label) || hit(d.meta) || hit(DESK_GROUPS.find(g => g.id === d.group).label))
       .map(d => ({ kind: 'desk', id: d.id, group: d.group, label: d.label, sub: d.meta, icon: d.icon }))
-    const pairs = Object.keys(PAIR_META).filter(p => t && hit(p))
+    const pairs = Object.keys(PAIR_META).filter(p => t && !title && hit(p))
       .map(p => ({ kind: 'pair', id: p, group: 'pairs', label: p, sub: p === pair ? 'Current instrument' : 'Switch the book to this instrument', icon: ArrowRightLeft }))
     return [...desks, ...pairs]
-  }, [q, pair])
+  }, [q, pair, title])
 
   const cur = Math.min(cursor, Math.max(0, items.length - 1))
 
@@ -42,11 +42,12 @@ export default function DeskIndex({ onClose, onSelect, active }) {
 
   return (
     <div className="nx-index-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="nx-index" role="dialog" aria-modal="true" aria-label="Desk index" onKeyDown={onKey}>
+      <div className="nx-index" role="dialog" aria-modal="true" aria-label={title ?? 'Desk index'} onKeyDown={onKey}>
+        {title && <h2 className="nx-index-title">{title}</h2>}
         <div className="nx-index-search">
           <Search size={17} color="var(--text-muted)" aria-hidden="true" />
           <input autoFocus value={q} onChange={e => { setQ(e.target.value); setCursor(0) }}
-            placeholder={`Search ${DESKS.length} desks, models or instruments`} aria-label="Search desks"
+            placeholder={title ? `Search ${DESKS.length} desks or models` : `Search ${DESKS.length} desks, models or instruments`} aria-label="Search desks"
             role="combobox" aria-expanded="true" aria-controls="nx-index-list" />
           <span className="nx-kbd">Esc</span>
         </div>
@@ -67,7 +68,7 @@ export default function DeskIndex({ onClose, onSelect, active }) {
                     onMouseEnter={() => setCursor(my)} onClick={() => choose(it)}>
                     <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
                     <div style={{ minWidth: 0 }}>
-                      <b>{it.label}{it.kind === 'desk' && it.id === active ? <span style={{ display: 'inline', marginLeft: 6, color: 'var(--uv)', fontSize: 11 }}>open</span> : null}</b>
+                      <b>{it.label}{it.kind === 'desk' && openDesks.includes(it.id) ? <span style={{ display: 'inline', marginLeft: 6, color: 'var(--uv)', fontSize: 11 }}>open</span> : null}</b>
                       <span>{it.sub}</span>
                     </div>
                   </button>
@@ -79,7 +80,7 @@ export default function DeskIndex({ onClose, onSelect, active }) {
         <div className="nx-index-foot">
           <span><span className="nx-kbd">↑↓</span> move</span>
           <span><span className="nx-kbd">Enter</span> open</span>
-          <span style={{ marginLeft: 'auto' }}>Type a pair such as XAUUSD to switch the book</span>
+          {!title && <span style={{ marginLeft: 'auto' }}>Type a pair such as XAUUSD to switch the book</span>}
         </div>
       </div>
     </div>

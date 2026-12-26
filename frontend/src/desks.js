@@ -1,7 +1,7 @@
 import {
   Sigma, ChartCandlestick, Zap, FlaskConical, BrainCircuit, CalendarClock, Magnet, ScanSearch,
   Scale, ShieldCheck, Landmark, Bot, Activity, Puzzle, Target, Link2, Spline, WavesHorizontal,
-  Mountain, Crosshair, TriangleAlert, Dices, Building, CalendarDays, Earth, Radio, ChartColumn, Newspaper, SquareSigma,
+  Mountain, Crosshair, TriangleAlert, Dices, Building, CalendarDays, Earth, Radio, ChartColumn, Newspaper, SquareSigma, Footprints,
 } from 'lucide-react'
 
 // Desk registry: one source for the rail, the desk index (Ctrl K), routing and desk headers.
@@ -38,6 +38,7 @@ export const DESKS = [
   { id: 'tarf',        group: 'structured', label: 'TARF Desk',      icon: Target,           meta: 'Target redemption forwards · flat vol, SSVI-Dupire local vol, jumps' },
   { id: 'jumps',       group: 'structured', label: 'Jump Lab',       icon: Activity,         meta: 'Merton and Bates calibrated to the Deribit smile' },
 
+  { id: 'flowmap',     group: 'flow',       label: 'Flow Map',       icon: Footprints,       meta: 'Dealer gamma, order flow, big-money footprints and SMC / ICT on one chart' },
   { id: 'positioning', group: 'flow',       label: 'Positioning',    icon: Magnet,           meta: 'Dealer GEX · gamma flip · walls · vanna and charm · max pain' },
   { id: 'rvscan',      group: 'flow',       label: 'RV Scanner',     icon: ScanSearch,       meta: 'Basis, funding, SVI rich / cheap net of bid-ask, parity, static arb' },
   { id: 'xasset',      group: 'flow',       label: 'Cross-Asset',    icon: Link2,            meta: 'Correlations · gold/silver ratio · Margrabe outperformance' },
@@ -46,7 +47,7 @@ export const DESKS = [
   { id: 'volume',      group: 'flow',       label: 'Volume Profile', icon: ChartColumn,      meta: 'Volume at price · POC, value area high and low' },
   { id: 'calendar',    group: 'flow',       label: 'Calendar',       icon: CalendarDays,     meta: 'Forex Factory economic events · impact, forecast, countdown' },
 
-  { id: 'chart',       group: 'live',       label: 'Chart',          icon: ChartCandlestick, meta: 'OHLCV candles with overlays' },
+  { id: 'chart',       group: 'live',       label: 'Chart',          icon: ChartCandlestick, meta: 'TradingView live chart · indicators and drawing tools' },
   { id: 'newscenter',  group: 'live',       label: 'News Center',    icon: Newspaper,        meta: 'Market news feed · breaking · signals' },
   { id: 'livefeeds',   group: 'live',       label: 'Live Feeds',     icon: Radio,            meta: 'Crypto markets and global live data' },
   { id: 'worldmap',    group: 'live',       label: 'Live Map',       icon: Earth,            meta: 'Aircraft, earthquakes, weather radar and FX events' },

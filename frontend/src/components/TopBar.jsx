@@ -4,6 +4,7 @@ import { usePortfolioStore, PAIR_META } from '../store/portfolio'
 import { fetchForexRates } from '../api/client'
 import { NexusMark } from './BookSeal'
 import MarketTape from './MarketTape'
+import LayoutMenu from './LayoutMenu'
 
 const GREEKS = 'NEXUS · DELTA · GAMMA · VEGA · THETA · RHO · VANNA · VOLGA · CHARM · SPEED · '
 
@@ -13,7 +14,7 @@ function UtcClock() {
   return <time className="nx-clock" dateTime={now.toISOString()}>{now.toLocaleTimeString('en-GB', { hour12: false, timeZone: 'UTC' })} UTC</time>
 }
 
-export default function TopBar({ onLogout, onOpenIndex, onToggleBook }) {
+export default function TopBar({ onLogout, onOpenIndex, onToggleBook, bookShown, ws, onSplit }) {
   const { pair, setPair, S, setS } = usePortfolioStore()
   const [rates, setRates] = useState([])
   const [loading, setLoading] = useState(true)
@@ -51,9 +52,7 @@ export default function TopBar({ onLogout, onOpenIndex, onToggleBook }) {
 
         <select className="input-field nx-pair" aria-label="Instrument" value={pair}
           onChange={e => {
-            setPair(e.target.value)
-            const r = rates.find(d => d.pair === e.target.value)
-            if (r?.spot) setS(r.spot)
+            setPair(e.target.value, rates.find(d => d.pair === e.target.value)?.spot)
           }}>
           {Object.keys(PAIR_META).map(p => <option key={p} value={p}>{p}</option>)}
         </select>
@@ -77,6 +76,9 @@ export default function TopBar({ onLogout, onOpenIndex, onToggleBook }) {
         <button className="nx-search" onClick={onOpenIndex} aria-label="Open desk index">
           <Search size={14} /><span>Jump to a desk, pair or tool</span><kbd>Ctrl K</kbd>
         </button>
+        <LayoutMenu ws={ws} onSplit={onSplit} />
+        <button className="btn-ghost nx-book-toggle" onClick={onToggleBook} aria-pressed={bookShown}
+          title={bookShown ? 'Hide the book panel' : 'Show the book panel'}><PanelLeft size={14} /><span>Book</span></button>
         <button className="nx-icon-btn" onClick={() => { setLoading(true); loadRates() }} disabled={loading} aria-label="Refresh rates" title="Refresh rates">
           <RefreshCw size={15} style={loading ? { animation: 'spin 0.9s linear infinite' } : undefined} />
         </button>
