@@ -50,7 +50,7 @@ def flag(name):
 def _secret():
     s = os.environ.get("AUTH_SECRET", "").strip()
     if len(s) < 32:
-        raise AuthError(503, "Email sign-in is not set up on the server yet.")
+        raise AuthError(503, "Email is not set up on the server yet.")
     return s.encode()
 
 
@@ -163,12 +163,23 @@ def send_code(email, code):
     if flag("AUTH_DEV_LOG"):
         print(f"[auth] sign-in code for {email}: {code}", flush=True)
         return
+    _relay({"to": email, "code": code})
+
+
+def send_contact(name, email, message):
+    if flag("AUTH_DEV_LOG"):
+        print(f"[auth] contact message from {name} <{email}>: {message}", flush=True)
+        return
+    _relay({"contact": {"name": name, "email": email, "message": message}})
+
+
+def _relay(payload):
     url, key = os.environ.get("MAIL_RELAY_URL", "").strip(), os.environ.get("MAIL_RELAY_KEY", "").strip()
     if not url or not key:
-        raise AuthError(503, "Email sign-in is not set up on the server yet.")
+        raise AuthError(503, "Email is not set up on the server yet.")
     try:
         # Apps Script answers through a redirect, which must be followed.
-        r = httpx.post(url, json={"key": key, "to": email, "code": code}, timeout=30, follow_redirects=True)
+        r = httpx.post(url, json={"key": key, **payload}, timeout=30, follow_redirects=True)
         ok = r.status_code == 200 and r.json().get("ok") is True
         reason = "" if ok else r.text[:200]
     except (httpx.HTTPError, ValueError, AttributeError) as e:

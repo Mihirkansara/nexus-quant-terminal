@@ -1,31 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { EngravedSeal, NexusMark } from '../components/BookSeal'
-import { DESKS, DESK_GROUPS } from '../desks'
+import DeskSheet from '../components/DeskSheet'
+import ContactNote from '../components/ContactNote'
+import MethodSeal from '../components/MethodSeal'
+import { METHODS } from '../lib/methods'
+import { DESKS } from '../desks'
 import { PAIR_META } from '../store/portfolio'
 
 const MICRO = 'NEXUS · DELTA · GAMMA · VEGA · THETA · RHO · VANNA · VOLGA · CHARM · SPEED · '
 const INSTRUMENTS = Object.keys(PAIR_META).length
 
-const METHODS = [
-  ['Garman & Kohlhagen', 1983, 'FX option pricing and Greeks'],
-  ['Merton', 1976, 'Jump-diffusion'],
-  ['Leland', 1985, 'Hedging with transaction costs'],
-  ['Burghardt & Lane', 1990, 'Realised-volatility cone'],
-  ['Glosten, Jagannathan & Runkle', 1993, 'GJR-GARCH'],
-  ['Kupiec', 1995, 'VaR backtest, proportion of failures'],
-  ['Bates', 1996, 'Stochastic vol with jumps'],
-  ['Broadie, Glasserman & Kou', 1997, 'Discrete barrier correction'],
-  ['Whalley & Wilmott', 1997, 'Optimal no-trade band'],
-  ['Christoffersen', 1998, 'Conditional coverage test'],
-  ['Barone-Adesi, Giannopoulos & Vosper', 1999, 'Filtered historical simulation'],
-  ['Hagan, Kumar, Lesniewski & Woodward', 2002, 'SABR'],
-  ['Gatheral', 2004, 'Raw SVI parameterisation'],
-  ['Castagna & Mercurio', 2007, 'Vanna-volga smile'],
-  ['Corsi', 2009, 'HAR-RV forecasting'],
-  ['Buehler, Gonon, Teichmann & Wood', 2019, 'Deep hedging'],
-  ['Imaki, Imajo, Ito, Minami & Nakagawa', 2021, 'No-transaction band network'],
-]
 const SOURCES = ['Deribit', 'Yahoo Finance', 'CFTC Commitments of Traders', 'Forex Factory', 'OpenSky Network', 'USGS', 'RainViewer']
 
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -55,8 +40,6 @@ export default function LandingPage({ onEnter }) {
     return () => clearInterval(id)
   }, [])
 
-  const groups = DESK_GROUPS.map(g => ({ ...g, desks: DESKS.filter(d => d.group === g.id) }))
-
   return (
     <div className="lp">
       <nav className="lp-nav" aria-label="Site">
@@ -65,8 +48,9 @@ export default function LandingPage({ onEnter }) {
           <a href="#desks">Desks</a>
           <a href="#proof">In the terminal</a>
           <a href="#methods">Methods</a>
+          <a href="#contact">Contact</a>
         </div>
-        <button className="btn-primary lp-nav-cta" onClick={onEnter}>Open the terminal<ArrowRight size={14} aria-hidden="true" /></button>
+        <button className="btn-primary lp-nav-cta" onClick={() => onEnter()}>Explore terminal<ArrowRight size={14} aria-hidden="true" /></button>
       </nav>
 
       <header className="lp-hero" id="top">
@@ -95,7 +79,7 @@ export default function LandingPage({ onEnter }) {
                 Deribit smiles, full-revaluation VaR and ES, SPAN-style margin, dealer gamma and deep hedging. Every desk cites its method.
               </p>
               <div className="lp-ctas">
-                <button className="btn-primary lp-cta" onClick={onEnter}>Open the terminal<ArrowRight size={16} aria-hidden="true" /></button>
+                <button className="btn-primary lp-cta" onClick={() => onEnter()}>Explore terminal<ArrowRight size={16} aria-hidden="true" /></button>
                 <a className="btn-ghost lp-cta-ghost" href="#desks">See all {DESKS.length} desks<ChevronDown size={15} aria-hidden="true" /></a>
               </div>
               <div className="lp-serial" aria-label={`${DESKS.length} desks, ${INSTRUMENTS} instruments, ${METHODS.length} cited methods`}>
@@ -111,26 +95,9 @@ export default function LandingPage({ onEnter }) {
       <section className="lp-section" id="desks" aria-labelledby="desks-h">
         <div className="lp-section-head">
           <h2 id="desks-h" className="lp-h2">One book, {DESKS.length} lenses.</h2>
-          <p>Every desk reads the same portfolio from the book panel: change a strike once and pricing, vol, risk and margin all follow.</p>
+          <p>Every desk reads the same portfolio, so one changed strike reaches pricing, vol, risk and margin at once. Each note is engraved from its own maths, and the loupe shows the formula in it. Pick a note to open that desk.</p>
         </div>
-        <div className="lp-catalog">
-          {groups.map(g => (
-            <div className="lp-cat-group" key={g.id}>
-              <h3>{g.label}<span>{g.desks.length}</span></h3>
-              <ul>
-                {g.desks.map(d => {
-                  const Icon = d.icon
-                  return (
-                    <li key={d.id}>
-                      <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
-                      <div><b>{d.label}</b><span>{d.meta}</span></div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <DeskSheet onOpen={onEnter} />
       </section>
 
       <section className="lp-section lp-proof" id="proof" aria-labelledby="proof-h">
@@ -158,21 +125,16 @@ export default function LandingPage({ onEnter }) {
       </section>
 
       <section className="lp-section" id="methods" aria-labelledby="methods-h">
-        <div className="lp-methods">
-          <div>
-            <h2 id="methods-h" className="lp-h2">Methods you can cite.</h2>
-            <p className="lp-methods-lede">The models behind the desks, as referenced in the terminal itself. When a number matters, you can trace it to the paper.</p>
-            <div className="lp-sources">
-              <h3>Data</h3>
-              <p>{SOURCES.join(' · ')}</p>
-            </div>
-          </div>
-          <ol className="lp-biblio">
-            {METHODS.map(([who, year, what]) => (
-              <li key={who + year}><span className="lp-biblio-year">{year}</span><span className="lp-biblio-who">{who}</span><span className="lp-biblio-what">{what}</span></li>
-            ))}
-          </ol>
+        <div className="lp-section-head">
+          <h2 id="methods-h" className="lp-h2">{METHODS.length} papers, one seal.</h2>
+          <p>Read it like the rings of a tree, from {METHODS[0].year} at the centre to {METHODS[METHODS.length - 1].year} at the rim. Each ring is a paper the terminal cites, cut with the pattern of its own model.</p>
         </div>
+        <MethodSeal onOpen={onEnter} />
+        <p className="lp-sources"><b>Data from</b> {SOURCES.join(' · ')}</p>
+      </section>
+
+      <section className="lp-section" id="contact" aria-labelledby="contact-h">
+        <ContactNote />
       </section>
 
       <section className="lp-close" aria-labelledby="close-h">
@@ -183,14 +145,14 @@ export default function LandingPage({ onEnter }) {
             <h2 id="close-h" className="lp-h2">Your book, engraved.</h2>
             <p>Load a structure, set the market, and read it through every desk.</p>
           </div>
-          <button className="btn-primary lp-cta" onClick={onEnter}>Open the terminal<ArrowRight size={16} aria-hidden="true" /></button>
+          <button className="btn-primary lp-cta" onClick={() => onEnter()}>Explore terminal<ArrowRight size={16} aria-hidden="true" /></button>
         </div>
       </section>
 
       <footer className="lp-footer">
         <span>NEXUS Terminal</span>
         <span>© 2026 Mihir Kansara</span>
-        <a href="https://www.linkedin.com/in/mihir-kansara-043275187/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#contact">Contact</a>
       </footer>
     </div>
   )

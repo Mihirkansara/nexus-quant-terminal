@@ -1,12 +1,15 @@
 // Sends Nexus sign-in codes from the Google account that owns this script.
-// It can only ever send this one message, so a leaked key cannot send anything else.
-// Project Settings > Script Properties: add KEY with the same value as MAIL_RELAY_KEY on the server.
+// It sends two things only: a sign-in code, and contact form messages to the owner's own inbox.
+// Project Settings > Script Properties:
+//   KEY         the same value as MAIL_RELAY_KEY on the server
+//   CONTACT_TO  the address that receives messages from the website's contact form
 
 function doPost(e) {
   try {
     const m = JSON.parse(e.postData.contents);
-    const key = PropertiesService.getScriptProperties().getProperty('KEY');
+    const settings = PropertiesService.getScriptProperties(), key = settings.getProperty('KEY');
     if (!key || m.key !== key) return reply({ ok: false, error: 'key' });
+    if (m.contact) return contact(m.contact, settings.getProperty('CONTACT_TO'));
     if (!/^\d{6}$/.test(m.code) || !/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(m.to)) return reply({ ok: false, error: 'input' });
     MailApp.sendEmail({
       to: m.to,
@@ -20,6 +23,22 @@ function doPost(e) {
     console.error(err);
     return reply({ ok: false, error: 'send' });
   }
+}
+
+function contact(c, to) {
+  const name = String(c.name || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const email = String(c.email || ''), message = String(c.message || '').slice(0, 3000);
+  if (!to) return reply({ ok: false, error: 'CONTACT_TO is not set' });
+  if (!name || !message || !/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(email)) return reply({ ok: false, error: 'input' });
+  // Plain text, so nothing a visitor types can act as code or a disguised link. Reply answers them.
+  MailApp.sendEmail({
+    to: to,
+    replyTo: email,
+    name: 'Nexus Terminal contact form',
+    subject: 'New message from ' + name,
+    body: message + '\n\n--\nFrom: ' + name + '\nEmail: ' + email + '\nSent from the contact form. The address has not been verified.',
+  });
+  return reply({ ok: true });
 }
 
 // The artwork is a table of coloured cells, so the email has no pictures to block, host or attach.

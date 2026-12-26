@@ -61,7 +61,7 @@ def verify_code(body: CodeCheck):
 
 async def guard(request: Request, call_next):
     path = request.url.path
-    if path.startswith("/api/") and not path.startswith("/api/auth/") and not A.flag("AUTH_DISABLED"):
+    if path.startswith("/api/") and not path.startswith("/api/auth/") and path != "/api/contact" and not A.flag("AUTH_DISABLED"):
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
         try:
             who = A.read_token(token.strip()) if scheme.lower() == "bearer" else None

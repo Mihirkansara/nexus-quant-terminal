@@ -9,7 +9,7 @@ import LoginPage from './pages/LoginPage'
 import { usePortfolioStore } from './store/portfolio'
 import { deskById } from './desks'
 import { useWorkspace } from './lib/workspace'
-import { session, clearSession, SIGNED_OUT } from './lib/auth'
+import { session, clearSession, wakeServer, SIGNED_OUT } from './lib/auth'
 
 const NARROW = '(max-width: 820px)'
 const CRAMPED = '(max-width: 1500px)'
@@ -75,9 +75,19 @@ export default function App() {
   const { fromURL } = usePortfolioStore()
   const [authed, setAuthed] = useState(() => !!session())
   const [ended, setEnded] = useState(false)
-  const [inApp, setInApp] = useState(() => sessionStorage.getItem('qfx-v') === '1')
+  // The link always opens on the landing page; only a signed-in tab that was already inside skips it.
+  const [inApp, setInApp] = useState(() => !!session() && sessionStorage.getItem('qfx-v') === '1')
 
   useEffect(() => { fromURL() }, [fromURL])
+  useEffect(() => { wakeServer() }, []) // a head start while the visitor reads the landing page
+  useEffect(() => { if (authed && inApp) sessionStorage.setItem('qfx-v', '1') }, [authed, inApp])
+  // Back from the sign-in page returns to the landing page instead of leaving the site.
+  useEffect(() => {
+    if (authed) return
+    const on = () => { setEnded(false); setInApp(false) }
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [authed])
   useEffect(() => {
     const on = () => { setEnded(true); setAuthed(false) }
     window.addEventListener(SIGNED_OUT, on)
@@ -96,12 +106,20 @@ export default function App() {
     setInApp(false)
   }
 
-  function enterApp() {
-    sessionStorage.setItem('qfx-v', '1')
+  function enterApp(desk) {
+    const url = desk ? '#/' + desk : undefined
+    if (!authed) window.history.pushState({ signIn: true }, '', url)
+    else if (url) window.history.pushState(null, '', url)
+    window.scrollTo(0, 0)
     setInApp(true)
   }
 
-  if (!authed) return <LoginPage onLogin={handleLogin} ended={ended} />
+  function backHome() {
+    if (window.history.state?.signIn) window.history.back()
+    else { setEnded(false); setInApp(false) }
+  }
+
   if (!inApp) return <LandingPage onEnter={enterApp} />
+  if (!authed) return <LoginPage onLogin={handleLogin} onBack={backHome} ended={ended} />
   return <Terminal onLogout={handleLogout} />
 }

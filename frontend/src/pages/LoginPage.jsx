@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { ArrowRight, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, TriangleAlert } from 'lucide-react'
 import { EngravedSeal } from '../components/BookSeal'
-import { requestCode, verifyCode, saveSession, wakeServer } from '../lib/auth'
+import { DESKS } from '../desks'
+import { requestCode, verifyCode, saveSession } from '../lib/auth'
 
 const BOOKS = [
   { delta: -0.12, gamma: 0.018, vega: 0.32 },
@@ -10,7 +11,7 @@ const BOOKS = [
   { delta: 0.05, gamma: 0.032, vega: 0.12 },
 ]
 
-export default function LoginPage({ onLogin, ended }) {
+export default function LoginPage({ onLogin, onBack, ended }) {
   const [step, setStep] = useState('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -22,7 +23,6 @@ export default function LoginPage({ onLogin, ended }) {
   const [book, setBook] = useState(0)
   const codeRef = useRef(null)
 
-  useEffect(() => { wakeServer() }, [])
   useEffect(() => {
     if (wait <= 0) return
     const id = setTimeout(() => setWait(w => w - 1), 1000)
@@ -80,11 +80,12 @@ export default function LoginPage({ onLogin, ended }) {
               <span>Options terminal · FX, crypto, metals</span>
             </div>
           </div>
-          <div className="lg-serial"><span>Nº 028 DESKS</span><span>ACCESS NOTE</span></div>
+          <div className="lg-serial"><span>Nº {String(DESKS.length).padStart(3, '0')} DESKS</span><span>ACCESS NOTE</span></div>
           <div className="lp-note-micro lp-note-micro-bottom">{'NEXUS · DELTA · GAMMA · VEGA · THETA · RHO · VANNA · VOLGA · '.repeat(8)}</div>
         </section>
 
         <form className="lg-form" onSubmit={onSubmit} noValidate>
+          <button className="lg-back" type="button" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" />Home</button>
           {step === 'email' ? (
             <>
               <h1>Sign in</h1>

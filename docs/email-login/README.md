@@ -7,7 +7,8 @@ A personal account can mail 100 recipients a day; the server stops at 90.
 ## 1. Create the mail script
 1. Sign in to the Google account that should send the codes and open https://script.google.com.
 2. Create a **New project**, delete the sample code and paste in `Code.gs` from this folder. Save.
-3. Open **Project Settings > Script Properties**, add `KEY`, and paste a long random value.
+3. Open **Project Settings > Script Properties**, add `KEY`, and paste a long random value. Add `CONTACT_TO`
+   with the address that should receive messages from the website's contact form.
 4. Choose **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Deploy.
 5. Approve the permission to send email as you, then copy the **Web app URL** (it ends in `/exec`).
 
